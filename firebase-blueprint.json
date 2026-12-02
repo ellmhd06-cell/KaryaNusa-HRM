@@ -1,0 +1,414 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Akun pengguna terautentikasi dan peran RBAC KaryaNusa HRM",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "hrd", "management", "supervisor", "employee"] },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "employeeId", "status", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Unit departemen dan divisi dalam struktur organisasi perusahaan",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "divisionName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "headName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "headUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "divisionName", "headName", "headUid", "description", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Profil direktori kerja karyawan, riwayat pekerjaan, dokumen, dan relasi struktur organisasi",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "nip": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "jobTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "managerEmployeeId": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "managerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "workLocationId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employmentType": { "type": "string", "enum": ["Tetap", "Kontrak", "Probation", "Magang"] },
+        "joinDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "status": { "type": "string", "enum": ["active", "on_leave", "inactive"] },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "leaveQuotaAnnual": { "type": "number" },
+        "leaveUsedAnnual": { "type": "number" },
+        "workHistory": { "type": "array" },
+        "documentItems": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "nip", "fullName", "jobTitle", "departmentId", "departmentName",
+        "managerEmployeeId", "managerUid", "shiftId", "workLocationId",
+        "employmentType", "joinDate", "status", "avatarUrl",
+        "leaveQuotaAnnual", "leaveUsedAnnual", "workHistory", "documentItems",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "EmployeeCompensation": {
+      "title": "EmployeeCompensation",
+      "description": "Data PII dan kompensasi sensitif karyawan (terisolasi)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "address": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "bankName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bankAccountMasked": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "baseSalary": { "type": "number" },
+        "fixedAllowance": { "type": "number" },
+        "mealAllowancePerDay": { "type": "number" },
+        "transportAllowancePerDay": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "phone", "address", "bankName", "bankAccountMasked",
+        "baseSalary", "fixedAllowance", "mealAllowancePerDay", "transportAllowancePerDay", "updatedAt"
+      ]
+    },
+    "OfficeLocation": {
+      "title": "OfficeLocation",
+      "description": "Lokasi kantor dan parameter geofencing absensi GPS",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "address", "latitude", "longitude", "radiusMeters", "isActive", "createdAt", "updatedAt"]
+    },
+    "Shift": {
+      "title": "Shift",
+      "description": "Definisi jadwal shift kerja perusahaan",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "endTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "graceMinutes": { "type": "number" },
+        "workDaysLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "startTime", "endTime", "graceMinutes", "workDaysLabel", "createdAt", "updatedAt"]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Catatan check-in/out harian dengan GPS, jam kerja, pulang awal, lembur, dan foto dokumentasi opsional",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "managerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "shiftId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "shiftName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "checkInTime": { "type": "string", "minLength": 5, "maxLength": 8 },
+        "checkOutTime": { "type": "string", "minLength": 0, "maxLength": 8 },
+        "checkInLat": { "type": "number" },
+        "checkInLng": { "type": "number" },
+        "distanceMeters": { "type": "number" },
+        "workMode": { "type": "string", "enum": ["onsite", "wfh", "field"] },
+        "status": { "type": "string", "enum": ["on_time", "late", "outside_radius"] },
+        "workDurationMinutes": { "type": "number" },
+        "earlyLeaveMinutes": { "type": "number" },
+        "overtimeMinutes": { "type": "number" },
+        "photoDataUrl": { "type": "string", "minLength": 0, "maxLength": 120000 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "employeeId", "employeeName", "departmentId", "managerUid",
+        "date", "shiftId", "shiftName", "checkInTime", "checkOutTime",
+        "checkInLat", "checkInLng", "distanceMeters", "workMode", "status",
+        "workDurationMinutes", "earlyLeaveMinutes", "overtimeMinutes", "photoDataUrl",
+        "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Pengajuan cuti dan izin dengan alur persetujuan berjenjang",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "managerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "leaveType": { "type": "string", "enum": ["annual", "sick", "permission", "maternity"] },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "totalDays": { "type": "number" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending_supervisor", "pending_hrd", "approved", "rejected", "cancelled"] },
+        "supervisorDecisionBy": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "supervisorDecisionNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "hrdDecisionBy": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "hrdDecisionNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "employeeId", "employeeName", "departmentId", "managerUid",
+        "leaveType", "startDate", "endDate", "totalDays", "reason", "status",
+        "supervisorDecisionBy", "supervisorDecisionNote", "hrdDecisionBy", "hrdDecisionNote",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "PayrollRun": {
+      "title": "PayrollRun",
+      "description": "Batch rekap penggajian bulanan perusahaan",
+      "type": "object",
+      "properties": {
+        "periodKey": { "type": "string", "minLength": 7, "maxLength": 7 },
+        "periodLabel": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "finalized", "paid"] },
+        "totalEmployees": { "type": "number" },
+        "totalGrossPay": { "type": "number" },
+        "totalDeductions": { "type": "number" },
+        "totalNetPay": { "type": "number" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "periodKey", "periodLabel", "status", "totalEmployees",
+        "totalGrossPay", "totalDeductions", "totalNetPay", "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "Payslip": {
+      "title": "Payslip",
+      "description": "Slip gaji bulanan individual karyawan",
+      "type": "object",
+      "properties": {
+        "payrollRunId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "periodKey": { "type": "string", "minLength": 7, "maxLength": 7 },
+        "periodLabel": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "uid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "nip": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "presentDays": { "type": "number" },
+        "lateCount": { "type": "number" },
+        "leaveDays": { "type": "number" },
+        "baseSalary": { "type": "number" },
+        "fixedAllowance": { "type": "number" },
+        "attendanceAllowance": { "type": "number" },
+        "overtimePay": { "type": "number" },
+        "lateDeduction": { "type": "number" },
+        "bpjsDeduction": { "type": "number" },
+        "taxPph21": { "type": "number" },
+        "netSalary": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published", "paid"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "payrollRunId", "periodKey", "periodLabel", "uid", "employeeId", "employeeName",
+        "nip", "departmentName", "jobTitle", "presentDays", "lateCount", "leaveDays",
+        "baseSalary", "fixedAllowance", "attendanceAllowance", "overtimePay",
+        "lateDeduction", "bpjsDeduction", "taxPph21", "netSalary", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "KpiCycle": {
+      "title": "KpiCycle",
+      "description": "Periode siklus evaluasi kinerja dan KPI",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "periodLabel": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "periodLabel", "startDate", "endDate", "status", "createdAt", "updatedAt"]
+    },
+    "KpiEvaluation": {
+      "title": "KpiEvaluation",
+      "description": "Kartu skor dan evaluasi KPI karyawan per siklus",
+      "type": "object",
+      "properties": {
+        "cycleId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "cycleTitle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "uid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "employeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "employeeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "managerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "kpiSummary": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "itemTitles": { "type": "array" },
+        "itemWeights": { "type": "array" },
+        "itemTargets": { "type": "array" },
+        "itemActuals": { "type": "array" },
+        "itemScores": { "type": "array" },
+        "selfScore": { "type": "number" },
+        "managerScore": { "type": "number" },
+        "finalScore": { "type": "number" },
+        "selfSummary": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "managerFeedback": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["assigned", "self_submitted", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "cycleId", "cycleTitle", "uid", "employeeId", "employeeName", "departmentId",
+        "managerUid", "kpiSummary", "itemTitles", "itemWeights", "itemTargets",
+        "itemActuals", "itemScores", "selfScore", "managerScore", "finalScore",
+        "selfSummary", "managerFeedback", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Pengumuman resmi perusahaan dan informasi HRD terpusat",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["kebijakan", "hr_info", "acara", "darurat"] },
+        "content": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "targetRole": { "type": "string", "enum": ["all", "super_admin", "hrd", "management", "supervisor", "employee"] },
+        "isPinned": { "type": "boolean" },
+        "publishedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "publishedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "category", "content", "targetRole", "isPinned",
+        "publishedByName", "publishedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Notifikasi aplikasi untuk pengingat absensi, status persetujuan, pengumuman, dan payroll",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientEmployeeId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "type": "string", "enum": ["approval_update", "attendance_reminder", "announcement", "payroll_info", "kpi_update"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "isRead": { "type": "boolean" },
+        "relatedModule": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientUid", "recipientEmployeeId", "type", "title", "message",
+        "isRead", "relatedModule", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Log audit aktivitas penting sistem HRM (append-only)",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "actorRole": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Profil akun pengguna dan peran RBAC"
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Master divisi dan departemen perusahaan"
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Direktori karyawan, riwayat pekerjaan, dokumen, dan struktur pelaporan"
+    },
+    "/employees/{employeeId}/private/compensation": {
+      "schema": { "$ref": "#/entities/EmployeeCompensation" },
+      "description": "Data kompensasi dan PII terisolasi milik karyawan"
+    },
+    "/officeLocations/{locationId}": {
+      "schema": { "$ref": "#/entities/OfficeLocation" },
+      "description": "Lokasi geofencing kantor"
+    },
+    "/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/Shift" },
+      "description": "Master jadwal shift kerja"
+    },
+    "/attendanceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AttendanceLog" },
+      "description": "Log absensi harian GPS, jam kerja, pulang awal, lembur, dan foto opsional"
+    },
+    "/leaveRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Pengajuan cuti dan izin berjenjang"
+    },
+    "/payrollRuns/{runId}": {
+      "schema": { "$ref": "#/entities/PayrollRun" },
+      "description": "Batch penggajian bulanan"
+    },
+    "/payslips/{payslipId}": {
+      "schema": { "$ref": "#/entities/Payslip" },
+      "description": "Slip gaji individual karyawan"
+    },
+    "/kpiCycles/{cycleId}": {
+      "schema": { "$ref": "#/entities/KpiCycle" },
+      "description": "Siklus evaluasi KPI perusahaan"
+    },
+    "/kpiEvaluations/{evalId}": {
+      "schema": { "$ref": "#/entities/KpiEvaluation" },
+      "description": "Penilaian KPI per karyawan"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Pengumuman perusahaan dan informasi HRD"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Notifikasi aplikasi realtime untuk pengingat absensi dan status persetujuan"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Jejak audit sistem append-only"
+    }
+  }
+}

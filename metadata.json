@@ -1,0 +1,6 @@
+{
+  "name": "KaryaNusa HRM",
+  "description": "Sistem Manajemen SDM Enterprise terintegrasi dengan Backoffice Web Console dan Employee Mobile PWA adaptif.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
